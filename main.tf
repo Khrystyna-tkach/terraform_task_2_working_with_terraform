@@ -18,11 +18,36 @@ resource "azurerm_storage_container" "example" {
   container_access_type = "private"
 }
 
+data "archive_file" "terraform_archive" {
+  type        = "zip"
+  source_dir  = path.module
+  output_path = "${path.module}/terraform-code.zip"
+
+  excludes = [
+    ".terraform",
+    ".terraform/**",
+    ".git",
+    ".git/**",
+    ".github/**",
+    "terraform-code.zip",
+    "tfplan",
+    "*.tfplan",
+    "*.tfstate",
+    "*.tfstate.*",
+    "*.tfvars",
+    "*.tfvars.json",
+    "*.log",
+    ".env",
+    ".env.*"
+  ]
+}
+
 resource "azurerm_storage_blob" "example" {
   name                   = var.blob_name
   storage_account_name   = azurerm_storage_account.example.name
   storage_container_name = azurerm_storage_container.example.name
   type                   = "Block"
-  source                 = "${path.module}/terraform-code.zip"
+  source                 = data.archive_file.terraform_archive.output_path
   content_type           = "application/zip"
 }
+

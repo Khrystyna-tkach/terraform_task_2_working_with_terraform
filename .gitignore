@@ -6,3 +6,4 @@ tfplan
 *.tfvars
 *.tfvars.json
 crash.log
+terraform-code.zip
